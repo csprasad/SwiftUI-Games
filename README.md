@@ -28,6 +28,9 @@ A growing collection of arcade mini-games built entirely with SwiftUI! no Sprite
     <td width="25%">
       <img src="gifs/sealCatch.gif" width="100%" alt="Seal Catch"/>
     </td>
+    <td width="25%">
+      <img src="gifs/simon.gif" width="100%" alt="Simon"/>
+    </td>
   </tr>
 </table>
 
