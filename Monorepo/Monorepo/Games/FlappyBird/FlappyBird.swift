@@ -69,11 +69,23 @@ struct FlappyBird: View {
                 .padding(.horizontal)
                 .frame(height: 100)
             }
-            .overlay(alignment: engine.state == .idle ? .bottom : .center) {
-                // Bottom for idle, top for game over
-                if engine.state == .idle || engine.state == .gameOver {
-                    GameOverView(state: engine.state)
-                        .padding(engine.state == .idle ? .bottom : .top, 60)
+            .overlay {
+                if engine.state == .idle {
+                    GameStartView(
+                        title: "FLAPPY BIRD",
+                        instructions: "TAP TO FLY",
+                        rules: [
+                            "PASS THROUGH PIPES TO SCORE",
+                            "HIT A PIPE = GAME OVER"
+                        ],
+                        highScore: engine.highScore
+                    )
+                } else if engine.state == .gameOver {
+                    GameOverView(
+                        state: engine.state,
+                        score: engine.score,
+                        highScore: engine.highScore
+                    )
                 }
             }
         }
@@ -123,8 +135,4 @@ struct FlappyBird: View {
             )
             .shadow(color: .black.opacity(0.05), radius: 10, x: 0, y: 5)
     }
-}
-
-#Preview {
-    FlappyBird()
 }

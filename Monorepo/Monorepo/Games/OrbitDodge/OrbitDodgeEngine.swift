@@ -16,8 +16,10 @@ import Observation
 final class OrbitDodgeEngine {
     // MARK: - Game State
     var state: GameState = .idle
-    var score: Double = 0
-    var highScore: Double = UserDefaults.standard.double(forKey: "orbit_high_score")
+    var score: Int = 0
+    var highScore: Int = UserDefaults.standard.integer(forKey: "orbit_high_score")
+
+    private var elapsedTime: CGFloat = 0
 
     // MARK: - Physics Properties
     /// Player rotation in radians.
@@ -62,11 +64,13 @@ final class OrbitDodgeEngine {
         spawnEnemyIfNeeded()
 
         let center = CGPoint(x: canvasSize.width/2, y: canvasSize.height/2)
+        elapsedTime += dt
+        score = Int(elapsedTime)
+
         if checkCollision(center: center) {
             endGame()
+            return
         }
-
-        score += dt
     }
 
     // MARK: - Spawning Logic
@@ -111,8 +115,12 @@ final class OrbitDodgeEngine {
         switch state {
         case .idle, .gameOver:
             restart()
+
         case .playing:
             direction *= -1
+
+        case .paused, .won:
+            break
         }
     }
 
@@ -130,6 +138,7 @@ final class OrbitDodgeEngine {
     private func restart() {
         enemies.removeAll()
         score = 0
+        elapsedTime = 0
         angle = 0
         direction = 1
         state = .playing

@@ -25,6 +25,13 @@ final class CommitSnakeEngine {
     var foodPosition: Int = 100
     var currentDirection: Direction = .right
     var state: GameState = .idle
+    
+    private let highScoreKey = "commitSnake.highScore"
+
+    private(set) var score = 0
+    private(set) var highScore: Int = UserDefaults.standard.integer(
+        forKey: "commitSnake.highScore"
+    )
 
     /// Handles the primary game button tap to advance the game state.
     /// - When `state` is `.idle`, starts the game (`state = .playing`).
@@ -34,10 +41,12 @@ final class CommitSnakeEngine {
         switch state {
         case .idle:
             state = .playing
+
         case .gameOver:
             resetGame()
             state = .playing
-        case .playing:
+
+        case .playing, .paused, .won:
             break
         }
     }
@@ -74,10 +83,18 @@ final class CommitSnakeEngine {
         snakeBody.insert(newHead, at: 0)
 
         if newHead == foodPosition {
+            score += 1
+
+            if score > highScore {
+                highScore = score
+                UserDefaults.standard.set(highScore, forKey: highScoreKey)
+            }
+
             if snakeBody.count == columns * rows {
                 state = .gameOver
                 return
             }
+
             spawnFood()
         } else {
             snakeBody.removeLast()
@@ -92,6 +109,7 @@ final class CommitSnakeEngine {
         snakeBody = [45, 44, 43]
         foodPosition = 100
         currentDirection = .right
+        score = 0
     }
 
     /// Places food at a random unoccupied grid cell.

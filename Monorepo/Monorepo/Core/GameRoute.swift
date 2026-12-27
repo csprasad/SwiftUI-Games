@@ -68,13 +68,20 @@ enum GameRoute: Hashable, Identifiable, CaseIterable {
     func destination() -> some View {
         destinationView()
             .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(true)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    GameBackButton()
+                }
+
                 ToolbarItem(placement: .principal) {
                     Text(info.title)
-                        .font(.retroGameTitle3)
+                        .font(.retroGameTitle2)
                         .foregroundStyle(ThemeGradient.accentVertical)
                 }
             }
+            .toolbarBackground(.hidden, for: .navigationBar)
+
     }
 
     /// Provide the destination view for this route.
@@ -97,5 +104,23 @@ enum GameRoute: Hashable, Identifiable, CaseIterable {
         case .comingSoon:
             Text("Coming Soon!")
         }
+    }
+}
+
+
+struct GameBackButton: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button {
+            dismiss()
+        } label: {
+            Text("<")
+                .font(.retroGameHeadline)
+                .foregroundStyle(.primary)
+                .frame(width: 36, height: 36)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Back to games")
     }
 }

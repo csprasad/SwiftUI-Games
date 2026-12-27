@@ -50,7 +50,6 @@ final class SealCatchEngine {
     var fishCaught: Int = 0
     var highScore: Int = UserDefaults.standard.integer(forKey: "seal_catch_high_score")
     var iceCaught: Int = 0
-    var didWin: Bool = false
 
     // MARK: - Constants & Tuning
     private let sealHalfWidth: CGFloat = 42
@@ -82,14 +81,18 @@ final class SealCatchEngine {
         isTouching = false
     }
 
-    /// Starts/restarts the game in `idle` or `gameOver`, and slides the seal
+    /// Starts/restarts the game in `idle`, `won` or `gameOver`, and slides the seal
     /// toward the finger while `playing`.
     private func handlePointer(at x: CGFloat, width: CGFloat) {
         switch state {
-        case .idle, .gameOver:
+        case .idle, .gameOver, .won:
             restart()
+
         case .playing:
             targetX = min(max(x, 40), max(width - 40, 40))
+
+        case .paused:
+            break
         }
     }
 
@@ -182,12 +185,12 @@ final class SealCatchEngine {
     /// removes items that leave the stage. Missing an item has no penalty.
     private func updateItems(dt: CGFloat) {
         let catchY = stageSize.height - 98
-        let baseSpeed = currentSpeed
+        let fallingSpeed = currentSpeed
 
         for i in items.indices.reversed() {
             guard state == .playing else { return }
 
-            items[i].y += baseSpeed * items[i].speedMultiplier * dt
+            items[i].y += fallingSpeed * items[i].speedMultiplier * dt
             items[i].rotation = (items[i].rotation + items[i].angularVelocity * dt)
                 .truncatingRemainder(dividingBy: 360)
 
@@ -224,13 +227,13 @@ final class SealCatchEngine {
             UINotificationFeedbackGenerator().notificationOccurred(.error)
 
             if iceCaught >= 3 {
-                endGame()
+                endGame(as: .gameOver)
                 return
             }
         }
 
         if fishCaught >= goalFish {
-            endGame(won: true)
+            endGame(as: .won)
         }
     }
 
@@ -241,7 +244,6 @@ final class SealCatchEngine {
         items = []
         fishCaught = 0
         iceCaught = 0
-        didWin = false
         spawnTimer = 0.5
 
         sealX = stageSize.width / 2
@@ -250,20 +252,19 @@ final class SealCatchEngine {
         state = .playing
     }
 
-    /// Ends the run, records a new high score and fires the matching haptic.
-    /// - Parameter won: `true` for the 100-fish win, `false` for three ice strikes.
-    private func endGame(won: Bool = false) {
+    /// Ends the run, records a new high score and triggers the matching haptic feedback..
+    /// - Parameter result: The final game state (`.won` or `.gameOver`).
+    private func endGame(as result: GameState) {
         guard state == .playing else { return }
 
-        didWin = won
-        state = .gameOver
+        state = result
 
         if fishCaught > highScore {
             highScore = fishCaught
             UserDefaults.standard.set(highScore, forKey: "seal_catch_high_score")
         }
 
-        if won {
+        if result == .won {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         } else {
             UINotificationFeedbackGenerator().notificationOccurred(.error)
