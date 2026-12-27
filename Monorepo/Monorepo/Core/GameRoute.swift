@@ -23,6 +23,7 @@ enum GameRoute: Hashable, Identifiable, CaseIterable {
     case flappyBird
     case orbitDodge
     case sealCatch
+    case simon
     case comingSoon
 
     var id: Self { self }
@@ -54,6 +55,13 @@ enum GameRoute: Hashable, Identifiable, CaseIterable {
                      note: "Catch fish, dodge ice.",
                      icon: "fish.fill",
                      isAvailable: true)
+        case .simon:
+            GameInfo(
+                title: "Simon",
+                note: "Test your memory",
+                icon: "square.grid.2x2.fill",
+                isAvailable: true
+            )
         case .comingSoon:
             GameInfo(title: "Mini Game",
                     note: "Coming soon...",
@@ -94,6 +102,8 @@ enum GameRoute: Hashable, Identifiable, CaseIterable {
             OrbitDodge()
         case .sealCatch:
             SealCatchView()
+        case .simon:
+            SimonView()
         case .comingSoon:
             Text("Coming Soon!")
         }
