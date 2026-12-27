@@ -32,7 +32,7 @@ func decoration(for imageString: String, offset: CGFloat) -> some View {
                 .frame(width: width, height: geo.size.height)
                 .offset(x: normalizedOffset)
 
-            // Mirrored image — right edge stitches to right edge of first
+            // Mirrored image - right edge stitches to right edge of first
             Image(imageString)
                 .resizable()
                 .aspectRatio(contentMode: .fill)

@@ -25,9 +25,7 @@ final class SimonEngine {
     // MARK: - Score
 
     private(set) var score = 0
-    private(set) var highScore = UserDefaults.standard.integer(
-        forKey: "simon_high_score"
-    )
+    private(set) var highScore = UserDefaults.standard.integer(forKey: "simon_high_score")
 
     // MARK: - Private Properties
 

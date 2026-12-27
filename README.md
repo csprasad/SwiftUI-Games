@@ -40,19 +40,19 @@ A growing collection of arcade mini-games built entirely with SwiftUI! no Sprite
 
 Every game in this collection is built around the same core techniques:
 
-- **60/30 FPS game loop** — driven by Swift Concurrency (`async/await` + `Task` cancellation)
-- **State machines** — clean `idle -> playing -> gameOver` transitions with a single input handler
-- **Physics from scratch** — gravity, velocity, collision — all hand-tuned per game
-- **Emoji-based sprites** — no asset dependencies, runs anywhere
-- **Parallax backgrounds** — seamless scrolling layers for depth
-- **Haptic feedback** — `UIImpactFeedbackGenerator` tied to game events 
-- **Persistent high scores** — `UserDefaults` per game
+- **60/30 FPS game loop** - driven by Swift Concurrency (`async/await` + `Task` cancellation)
+- **State machines** - clean `idle -> playing -> gameOver` transitions with a single input handler
+- **Physics from scratch** - gravity, velocity, collision - all hand-tuned per game
+- **Emoji-based sprites** - no asset dependencies, runs anywhere
+- **Parallax backgrounds** - seamless scrolling layers for depth
+- **Haptic feedback** - `UIImpactFeedbackGenerator` tied to game events 
+- **Persistent high scores** - `UserDefaults` per game
 
 ---
 
 ## 🏗️ Architecture
 
-Games are added via a clean enum-based routing system — each game is self-contained with its own route, metadata, and destination view.
+Games are added via a clean enum-based routing system - each game is self-contained with its own route, metadata, and destination view.
 
 ```
 📦SwiftUI-Games
@@ -99,7 +99,7 @@ Contributions are welcome! Feel free to:
 - Enhance the architecture
 - Fix bugs or improve documentation
 
-If you add a game, follow the existing pattern — a self-contained `Engine` + `View` pair with a `GameState` enum.
+If you're adding a new game, follow the existing pattern of a self-contained `Engine` + `View` pair using the shared `GameState` enum. For detailed instructions, please read the [Contributing Guide](CONTRIBUTING.md).
 
 ---
 
