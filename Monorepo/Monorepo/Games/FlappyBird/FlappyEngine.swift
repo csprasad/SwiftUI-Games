@@ -57,8 +57,12 @@ final class FlappyEngine {
         switch state {
         case .idle, .gameOver:
             restart()
+
         case .playing:
             velocity = jumpStrength
+
+        case .paused, .won:
+            break
         }
     }
 

@@ -22,9 +22,23 @@ struct CommitSnakeGame: View {
                 CommitGridView(engine: engine)
                     .layoutPriority(1)
                     .overlay(alignment: engine.state == .idle ? .bottom : .top) {
-                        if engine.state == .idle || engine.state == .gameOver {
-                            GameOverView(state: engine.state)
-                                .padding(engine.state == .idle ? .bottom : .top, 60)
+                        if engine.state == .idle {
+                            GameStartView(
+                                title: "COMMIT SNAKE",
+                                instructions: "USE DIRECTION CONTROLS TO MOVE",
+                                rules: [
+                                    "COLLECT CHERRIES TO GROW",
+                                    "AVOID HITTING YOURSELF",
+                                    "COLLISION = GAME OVER"
+                                ],
+                                highScore: engine.highScore
+                            )
+                        } else if engine.state == .gameOver {
+                            GameOverView(
+                                state: engine.state,
+                                score: engine.score,
+                                highScore: engine.highScore
+                            )
                         }
                     }
                     .onTapGesture {
@@ -38,19 +52,27 @@ struct CommitSnakeGame: View {
 
             GlassEffectContainer {
                 HStack {
-                    Text("COMMITS")
-                        .font(.bungeeHeadline)
-                        .foregroundStyle(.primary.opacity(0.75))
-                    Text("\(engine.snakeBody.count - 3)")
-                        .font(.retroGameHeadline)
-                        .foregroundStyle(Color.green)
+                    HStack(alignment: .center, spacing: 4) {
+                        Text("SCORE")
+                            .font(.bungeeHeadline)
+                            .foregroundStyle(.secondary)
+
+                        Text("\(engine.score)")
+                            .font(.retroGameHeadline)
+                            .foregroundStyle(Color.green)
+                    }
+
                     Spacer()
-                    Text("Level")
-                        .font(.bungeeHeadline)
-                        .foregroundStyle(.primary.opacity(0.75))
-                    Text("\(engine.snakeBody.count / 5)")
-                        .font(.retroGameHeadline)
-                        .foregroundStyle(Color.green)
+
+                    HStack(alignment: .center, spacing: 4) {
+                        Text("BEST")
+                            .font(.bungeeHeadline)
+                            .foregroundStyle(.secondary)
+
+                        Text("\(engine.highScore)")
+                            .font(.retroGameHeadline)
+                            .foregroundStyle(Color.orange)
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)

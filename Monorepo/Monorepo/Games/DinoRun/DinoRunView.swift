@@ -62,9 +62,23 @@ struct DinoRunView: View {
                 .drawingGroup()
                 .clipped()
                 .overlay(alignment: engine.state == .idle ? .bottom : .top) {
-                    if engine.state == .idle || engine.state == .gameOver {
-                        GameOverView(state: engine.state)
-                            .padding(engine.state == .idle ? .bottom : .top, 60)
+                    if engine.state == .idle {
+                        GameStartView(
+                            title: "DINO RUN",
+                            instructions: "TAP TO JUMP",
+                            rules: [
+                                "AVOID CACTI AND OBSTACLES",
+                                "SURVIVE TO SCORE",
+                                "COLLISION = GAME OVER"
+                            ],
+                            highScore: engine.highScore
+                        )
+                    } else if engine.state == .gameOver {
+                        GameOverView(
+                            state: engine.state,
+                            score: engine.deciSeconds,
+                            highScore: engine.highScore
+                        )
                     }
                 }
                 .onTapGesture { engine.handleButtonTap() }

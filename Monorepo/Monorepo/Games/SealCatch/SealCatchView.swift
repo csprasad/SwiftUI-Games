@@ -29,11 +29,11 @@ struct SealCatchView: View {
                 .overlay(alignment: .top) {
                     hud
                         .allowsHitTesting(false)
+                        .padding(.top, 120)
                 }
-                .overlay(alignment: engine.state == .idle ? .bottom : .top) {
+                .overlay {
                     statusOverlay
                         .allowsHitTesting(false)
-                        .padding(engine.state == .idle ? .bottom : .top, 60)
                 }
         }
         .ignoresSafeArea()
@@ -83,7 +83,7 @@ struct SealCatchView: View {
             Text("🌙")
                 .font(.system(size: 34))
                 .padding(.trailing, 26)
-                .padding(.top, 185)
+                .padding(.top, 215)
                 .opacity(0.75)
         }
     }
@@ -123,65 +123,87 @@ struct SealCatchView: View {
 
     @ViewBuilder
     private var statusOverlay: some View {
-        if engine.state == .idle || engine.state == .gameOver {
-            VStack(spacing: 10) {
-                if engine.state == .idle {
-                    instructions
-                }
+        switch engine.state {
+        case .idle:
+            GameStartView(
+                title: "SEAL CATCH",
+                instructions: "HOLD AND DRAG TO MOVE THE SEAL",
+                rules: [
+                    "⭐ = 3 🐟",
+                    "MISSING IS FREE",
+                    "3 🧊 = GAME OVER",
+                    "100 🐟 = WIN"
+                ],
+                highScore: engine.highScore
+            )
 
-                if engine.didWin {
-                    winPrompt
-                } else {
-                    GameOverView(state: engine.state)
-                }
+        case .gameOver:
+            ZStack {
+                Color.black.opacity(0.45)
+                    .ignoresSafeArea()
+
+                GameOverView(
+                    state: .gameOver,
+                    score: engine.fishCaught,
+                    highScore: engine.highScore
+                )
             }
+
+        case .won:
+            ZStack {
+                Color.black.opacity(0.45)
+                    .ignoresSafeArea()
+
+                GameWinView(
+                    title: "SEAL-EBRATION TIME!",
+                    score: engine.fishCaught,
+                    highScore: engine.highScore,
+                    message: "SEAL'S TUMMY SAYS ENOUGH!",
+                    buttonText: "TAP TO FEED ANOTHER SEAL"
+                )
+            }
+
+        case .playing, .paused:
+            EmptyView()
         }
     }
-
-    private var instructions: some View {
-        Text("HOLD AND DRAG TO MOVE THE SEAL\n⭐ = 3 🐟 · MISSING IS FREE\n3 🧊 = GAME OVER · 100 🐟 = WIN")
-            .font(.retroGameBody)
-            .foregroundStyle(.primary.opacity(0.75))
-            .multilineTextAlignment(.center)
-    }
-
-    private var winPrompt: some View {
-        VStack(spacing: 8) {
-            Text("100 FISH CAUGHT!")
-                .font(.retroGaming(size: 36))
-                .foregroundStyle(ThemeGradient.accentVertical)
-
-            Text("TAP TO RESTART")
-                .font(.retroGameHeadline)
-                .foregroundStyle(.primary.opacity(0.6))
-        }
-        .padding(48)
-        .frame(maxWidth: .infinity)
-        .glassEffect(.clear, in: Rectangle())
-    }
-
+    
     private var hud: some View {
-        VStack(spacing: 4) {
-            HStack {
-                Text("HI 🐟 \(engine.highScore)")
-                Spacer()
-                Text("🐟 \(engine.fishCaught)/\(engine.goalFish)")
-            }
+        HStack {
+            hudItem("HI", value: "\(engine.highScore)", color: .orange)
 
-            HStack(spacing: 8) {
-                Text("🧊 \(engine.iceCaught)/3")
-                    .font(.retroGameBody)
-                    .foregroundStyle(
-                        engine.iceCaught >= 2 ? .red : .primary.opacity(0.6)
-                    )
-            }
+            Spacer()
+
+            hudItem(
+                symbol(for: .fish),
+                value: "\(engine.fishCaught)/\(engine.goalFish)",
+                color: .green
+            )
+
+            Spacer()
+
+            hudItem(
+                symbol(for: .ice),
+                value: "\(engine.iceCaught)/3",
+                color: engine.iceCaught >= 2 ? .red : .primary
+            )
         }
-        .font(.retroGameTitle)
-        .foregroundStyle(.primary.opacity(0.8))
-        .padding(.top, engine.state == .gameOver ? 195 : 95)
-        .padding(.horizontal)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
     }
 
+    private func hudItem(_ title: String, value: String, color: Color) -> some View {
+        HStack(spacing: 3) {
+            Text(title)
+                .font(.retroGameHeadline)
+                .foregroundStyle(.primary)
+            
+            Text(value)
+                .font(.retroGameHeadline)
+                .foregroundStyle(color)
+        }
+    }
+    
     private func symbol(for kind: SealCatchItemKind) -> String {
         switch kind {
         case .fish: "🐟"

@@ -13,5 +13,7 @@
 enum GameState {
     case idle
     case playing
+    case paused
+    case won
     case gameOver
 }

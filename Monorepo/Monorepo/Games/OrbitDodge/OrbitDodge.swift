@@ -91,8 +91,23 @@ struct OrbitDodge: View {
             }
         }
         .overlay {
-            if engine.state != .playing {
-                GameOverView(state: engine.state)
+            if engine.state == .idle {
+                GameStartView(
+                    title: "ORBIT DODGE",
+                    instructions: "TAP TO CHANGE DIRECTION",
+                    rules: [
+                        "DODGE INCOMING COMETS",
+                        "SURVIVE AS LONG AS YOU CAN",
+                        "COLLISION = GAME OVER"
+                    ],
+                    highScore: engine.highScore
+                )
+            } else if engine.state == .gameOver {
+                GameOverView(
+                    state: engine.state,
+                    score: engine.score,
+                    highScore: engine.highScore
+                )
             }
         }
         .onTapGesture { engine.tapAction() }

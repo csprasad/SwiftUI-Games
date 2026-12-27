@@ -64,8 +64,12 @@ final class DinoEngine {
         switch state {
         case .idle, .gameOver:
             restart()
+
         case .playing:
             jump()
+
+        case .paused, .won:
+            break
         }
     }
 

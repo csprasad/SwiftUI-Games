@@ -39,13 +39,6 @@ func decoration(for imageString: String, offset: CGFloat) -> some View {
                 .frame(width: width, height: geo.size.height)
                 .scaleEffect(x: -1, y: 1)
                 .offset(x: normalizedOffset + width)
-
-            // Third image (normal again) to cover the gap after mirrored
-//            Image(imageString)
-//                .resizable()
-//                .aspectRatio(contentMode: .fill)
-//                .frame(width: width, height: geo.size.height)
-//                .offset(x: normalizedOffset + width * 2)
         }
     }
     .ignoresSafeArea()
