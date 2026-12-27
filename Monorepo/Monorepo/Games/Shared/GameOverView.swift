@@ -40,7 +40,3 @@ struct GameOverView: View {
         .glassEffect(.clear, in: Rectangle())
     }
 }
-
-#Preview {
-    GameOverView(state: .gameOver)
-}
