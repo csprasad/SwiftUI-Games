@@ -12,7 +12,7 @@ import SwiftUI
 
 struct ArcadeHomeView: View {
     private let games = GameRoute.allCases
-    private let featuredGame: GameRoute = .sealCatch
+    private let featuredGame: GameRoute = .simon
     private let accent = Color.orange
 
     private var availableGameCount: Int {

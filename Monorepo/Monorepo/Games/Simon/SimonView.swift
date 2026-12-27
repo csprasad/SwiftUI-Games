@@ -87,7 +87,8 @@ struct SimonView: View {
 
     @ViewBuilder
     private var startAndGameOverOverlay: some View {
-        if engine.state == .idle || engine.state == .gameOver {
+        switch engine.state {
+        case .idle:
             ZStack {
                 Color.clear
                     .contentShape(Rectangle())
@@ -95,24 +96,48 @@ struct SimonView: View {
                         engine.handleButtonTap()
                     }
 
-                if engine.state == .gameOver {
-                    GameOverView(state: .gameOver)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(.ultraThinMaterial.opacity(0.35))
-                        .allowsHitTesting(false)
-                } else {
-                    VStack {
-                        Spacer()
-                        GameOverView(state: .idle)
-                            .padding(.bottom, 100)
-                            .allowsHitTesting(false)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack {
+                    Spacer()
+
+                    GameStartView(
+                        title: "SIMON",
+                        instructions: "WATCH THE LIGHTS. REPEAT THE SEQUENCE.",
+                        rules: [
+                            "REMEMBER THE COLOURS",
+                            "REPEAT THE SEQUENCE",
+                            "ONE MISTAKE = GAME OVER"
+                        ],
+                        highScore: engine.highScore
+                    )
+                    .padding(.bottom, 100)
+                    .allowsHitTesting(false)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+
+        case .gameOver:
+            ZStack {
+                Color.black.opacity(0.45)
+                    .ignoresSafeArea()
+
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        engine.handleButtonTap()
+                    }
+
+                GameOverView(
+                    state: .gameOver,
+                    score: engine.score,
+                    highScore: engine.highScore
+                )
+                .allowsHitTesting(false)
+            }
+
+        case .playing, .paused, .won:
+            EmptyView()
         }
     }
-
     private var gameBoard: some View {
         GeometryReader { geometry in
             let spacing: CGFloat = 14
